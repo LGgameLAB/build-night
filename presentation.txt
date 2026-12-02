@@ -1,0 +1,10 @@
+What we have been working on falls under the track of accessibility/equity but also sort of health.
+
+This project is a Digital Companion for elderly people who need verbal support or have dementia and benefit from frequent companionship. 
+
+My grandma lives in England and she has dementia and unfortunately she spends a lot of time on facebook which makes her the target of scammers and quote on quote chatbotswho try to steal money from her. What we have learned is that she is deeply engaged with the companion aspect of these chatbots and sometimes people are lonely and find conmfort in digital relationships.
+
+Hence we have come up with the digital companion!
+
+Users can set up a companion for their loved one on an app. Currently we have a webapp  
+

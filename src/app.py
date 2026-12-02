@@ -19,7 +19,7 @@ Routes:
 from flask import (Flask, render_template, request, redirect, url_for,
                    send_from_directory, abort, flash)
 
-from . import models
+from . import models, soul
 
 app = Flask(__name__)
 app.config["SECRET_KEY"] = "dev-only-change-me"     # needed for flash messages
@@ -148,6 +148,11 @@ def create_companion_post():
     cid = models.create_companion(profile)
     save_uploads(cid, files)
     flash(f"{profile['name']} is ready.")
+    try:
+        path = soul.write_soul(models.get_companion(cid))
+        flash(f"Personality written to {path}.")
+    except OSError as e:
+        flash(f"Companion saved, but soul.md couldn't be written: {e}")
     return redirect(url_for("companion", cid=cid))
 
 
