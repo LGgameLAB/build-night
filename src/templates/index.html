@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="alerts ok">
+  This first version is always under construction. Your family can
+  create a companion, choose a personality, set reminders, and read her
+  check-in report — everything is saved in your browser here.
+</div>
+
+<h2>Your companions</h2>
+{% if companions %}
+  <p>Companions already made. Pick one to see her report, or start a new one.</p>
+  <table>
+    <tr><th>Name</th><th>Personality</th><th>Trait cards</th><th></th></tr>
+    {% for c in companions %}
+    <tr>
+      <td><strong>{{ c.name }}</strong></td>
+      <td>{{ c.personality.replace('_',' ')|title }}</td>
+      <td>
+        {{ c.traits|length }} trait{{ c.traits|length != 1 }}"s"
+        <ul style="margin:0;padding-left:18px">
+          {% for t in c.traits %}
+            <li style="margin:2px 0">{{ t|title }}</li>
+          {% endfor %}
+        </ul>
+      </td>
+      <td><a href="{{ url_for('companion', cid=c.id) }}">Open →</a></td>
+    </tr>
+    {% endfor %}
+  </table>
+{% else %}
+  <p>No companions yet. Create the first one below.</p>
+{% endif %}
+
+<h3>New companion</h3>
+<p>{{ url_for('create_companion') }}</p>
+{% endblock %}

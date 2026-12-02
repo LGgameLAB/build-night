@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>Companion overview</h2>
+  <p style="color:var(--muted)">A simple check-in report generated from {{ c.name }}'s profile.</p>
+
+  <div class="alerts {{ 'ok' if lines else 'err' }}">
+    {% if lines %}
+      {% for l in lines %}
+        <p style="margin:8px 0">{{ l }}</p>
+      {% endfor %}
+    {% else %}
+      <p style="color:var(--muted)">No report generated yet — the companion has no profile and no reminders.</p>
+    {% endif %}
+  </div>
+
+  <div class="row" style="margin-top:18px">
+    <a href="{{ url_for('companion', cid=c.id) }}" class="btn">Edit profile</a>
+    <a href="{{ url_for('index') }}" class="btn ghost">Back to companions</a>
+  </div>
+</div>
+{% endblock %}

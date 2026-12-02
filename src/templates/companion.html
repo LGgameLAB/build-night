@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="alerts {{ 'ok' if c else 'err' }}">
+  {% if c %}
+    <strong>{{ c.name }}</strong> — {{ c.personality.replace('_',' ')|title }}.
+    {% if c.notes %}<em style="color:var(--muted)">{{ c.notes }}</em>{% endif %}
+    <a href="{{ url_for('companion', cid=c.id) }}" style="margin-left:8px">Edit her details</a>
+  {% else %}
+    Companion not found.
+  {% endif %}
+</div>
+
+{% if c %}
+<div class="row" style="justify-content:space-between;align-items:center">
+  <a href="{{ url_for('report', cid=c.id) }}" class="btn">View companion report</a>
+  <form method="post" action="{{ url_for('companion_delete', cid=c.id) }}"
+        onsubmit="return confirm('Delete this companion and her reminders forever?');">
+    <button type="submit" class="btn danger">Delete companion</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Edit companion traits</h2>
+  <form method="post" action="{{ url_for('companion_edit', cid=c.id) }}">
+    <input type="hidden" name="personality" value="{{ c.personality }}">
+    <label>Name (can rename later)
+      <input type="text" name="name" value="{{ c.name }}">
+    </label>
+
+    <label>Traits to give her
+      <div class="chips">
+        {% for t in traits %}
+          <span class="chip {% if t.active %}active{% endif %}"
+                data-trait="{{ t.label }}"
+                style="cursor:pointer">{{ t.label|title }}</span>
+        {% endfor %}
+      </div>
+      <input type="hidden" name="traits" id="traits-input" value="{{ c.traits }}">
+    </label>
+
+    <label>Personality (preset)
+      <select name="personality">
+        {% for p in personalities %}
+          <option value="{{ p.value }}" {% if p.value == c.personality %}selected{% endif %}>
+            {{ p.label }} — {{ p.desc }}
+          </option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <label>A note from the family (optional)
+      <textarea name="notes" rows="3">{{ c.notes }}</textarea>
+    </label>
+
+    <h3>Reminders — edit what she should say</h3>
+    <div class="card" style="margin-top:12px">
+      {% if c.reminders %}
+        <table style="margin-top:0">
+          <tr><th>Time</th><th>Message</th><th>Frequency</th><th></th></tr>
+          {% for r in c.reminders %}
+          <tr>
+            <td><input type="time" name="time_{{ r.id }}" value="{{ r.time }}"></td>
+            <td><input type="text" name="msg_{{ r.id }}" value="{{ r.message }}"></td>
+            <td>
+              <select name="freq_{{ r.id }}">
+                {% for f in frequencies %}{% if f == r.frequency %}<option selected>{{ f }}</option>{% else %}<option>{{ f }}</option>{% endif %}{% endfor %}
+              </select>
+            </td>
+            <td>
+              <label class="inline"><input type="checkbox" name="active_{{ r.id }}"
+                    {% if r.active %}checked{% endif %}> On</label>
+            </td>
+          </tr>
+          {% endfor %}
+        </table>
+      {% else %}
+        <p style="color:var(--muted)">No reminders yet. They will appear here once set.</p>
+      {% endif %}
+    </div>
+
+    <button type="submit" class="btn">Save changes</button>
+  </form>
+</div>
+{% endif %}
+
+<script>
+  (function () {
+    var chips = document.querySelectorAll('[data-trait]');
+    var input = document.getElementById('traits-input');
+    var checked = {};
+    var traitsList = {{ c.traits|tojson }};
+    traitsList.forEach(function (t) { checked[t] = true; });
+    chips.forEach(function (chip) {
+      if (checked[chip.dataset.trait]) chip.classList.add('active');
+    });
+    function sync() { input.value = Object.keys(checked).join(','); }
+    chips.forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        var t = chip.dataset.trait;
+        if (checked[t]) { delete checked[t]; chip.classList.remove('active'); }
+        else { checked[t] = true; chip.classList.add('active'); }
+        sync();
+      });
+    });
+  })();
+</script>
+{% endblock %}

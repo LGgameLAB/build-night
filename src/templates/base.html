@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Companion Care</h1>
+      <p>Warm, digital connections for the people you love.</p>
+    </header>
+
+    {% block content %}{% endblock %}
+
+    <div class="footer">
+      First version — a gentle starting point. Your family helps shape it.
+    </div>
+  </div>
+</body>
+</html>

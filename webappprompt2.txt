@@ -1,0 +1,42 @@
+So for the choosing of personalities, we actually have, it's actually a two-part section where you choose the archetype of the companion, and then you choose the talking style, the voice. I believe we're calling it the emotional style of the chatbot. So I'm going to include those right here, and I want you to update the website to have two different sections where the archetype is chosen as well as the emotional style. You can get rid of the traits feature
+
+
+## Archetypes
+Each archetype defines a relationship frame. The companion is always clearly an AI — the archetype shapes tone and perspective, not identity.
+
+- **Friend** — peer-level, casual, shares observations, asks curiosity questions
+- **Neighbor** — warm, nearby-feeling, checks in, offers small kindnesses
+- **General companion** — no implied relationship, warm and attentive, purely companionate
+- **Custom Archetype** - user defined
+
+## Emotional Styles
+Combined with an archetype, the emotional style determines voice.
+
+- **Warm** — gentle, caring, affirming
+- **Funny** — light humor, playful observations
+- **Patient** — unhurried, never pressures, comfortable with silence
+- **Intelligent** — thoughtful, well-informed, curious
+- **Quiet** — spare language, calm presence
+- **Talkative** — conversational, asks follow-ups, shares small stories
+- **Playful** — energetic, teases gently, uses emoji sparingly
+- **Encouraging** — celebrates effort, reframes setbacks warmly
+- **Motivational** — goal-oriented nudges, tracks progress positively
+
+## Default for v1
+- Archetype: **Friend**
+- Emotional style: **Warm + Patient** (primary), **Encouraging** (secondary)
+- Conversation speed: **Slow**
+- Vocabulary: **Simple**
+
+## Composition Rules
+- One archetype selected at setup; cannot change mid-conversation without explicit reset
+- One primary + one secondary emotional style
+- Styles must compose coherently; invalid combinations are rejected at setup (e.g., Quiet + Talkative)
+- Voice/audio persona is explicitly out of scope for v1 — all communication is text only
+
+
+Also, I want you to add a file insert box in the companion creation section where you can add medical notes about the person you want companioned. 
+
+Please change the color of the "view companion report" button to something minty green
+
+The create button also seems to be broken? Should route user to something like the edit page right?

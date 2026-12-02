@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Create a companion</h2>
+<div class="card">
+  <form method="post" action="{{ url_for('create_companion_post') }}">
+    <label>Name
+      <input type="text" name="name" placeholder="e.g. Nana" required>
+    </label>
+
+    <label>Personality
+      <select name="personality" required>
+        <option value="">Choose a personality…</option>
+        {% for p in personalities %}
+          <option value="{{ p.value }}">{{ p.label }} — {{ p.desc }}</option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <label>Traits to give her
+      <div class="chips" id="trait-picker">
+        {% for t in traits %}
+          <span class="chip" data-trait="{{ t }}">{{ t|title }}</span>
+        {% endfor %}
+      </div>
+      <input type="hidden" name="traits" id="traits-input" value="">
+    </label>
+
+    <label>A note from the family (optional)
+      <textarea name="notes" rows="3" placeholder="What matters most about her?"></textarea>
+    </label>
+
+    <h3>Reminders (optional)</h3>
+    <p>Pick a time + what she should say. She will message the family
+       member she is companioning.</p>
+    <div class="reminder-grid" id="reminder-editor">
+      <div class="field"><label>Time</label><input type="time" name="time_0"></div>
+      <div class="field"><label>Message</label><input type="text" name="msg_0" placeholder="e.g. Time for your medicine."></div>
+      <div class="field"><label>Frequency</label>
+        <select name="freq_0">
+          {% for f in frequencies %}<option value="{{ f }}">{{ f }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field"><label></label>
+        <label class="inline"><input type="checkbox" name="active_0" checked> On</label>
+      </div>
+    </div>
+    <button type="button" class="btn small ghost" id="add-reminder">+ Add another reminder</button>
+
+    <div style="margin-top:18px">
+      <button type="submit" class="btn">Start companion</button>
+      <a href="{{ url_for('index') }}" class="btn ghost">Cancel</a>
+    </div>
+  </form>
+</div>
+
+<script>
+  (function () {
+    var chips = document.getElementById('trait-picker');
+    var input = document.getElementById('traits-input');
+    var checked = {};
+
+    chips.addEventListener('click', function (e) {
+      var chip = e.target.closest('.chip');
+      if (!chip) return;
+      var t = chip.dataset.trait;
+      if (checked[t]) {
+        delete checked[t];
+        chip.classList.remove('active');
+      } else {
+        checked[t] = true;
+        chip.classList.add('active');
+      }
+      input.value = Object.keys(checked).join(',');
+    });
+
+    document.getElementById('add-reminder').addEventListener('click', function () {
+      var grid = document.getElementById('reminder-editor');
+      var n = grid.children.length;
+      var div = document.createElement('div');
+      div.className = 'reminder-grid';
+      div.innerHTML =
+        '<div class="field"><label>Time</label><input type="time" name="time_' + n + '"></div>' +
+        '<div class="field"><label>Message</label><input type="text" name="msg_' + n + '" placeholder="e.g. Time for your medicine."></div>' +
+        '<div class="field"><label>Frequency</label>' +
+          '<select name="freq_' + n + '">' +
+            '{% for f in frequencies %}<option value="{{ f }}">{{ f }}</option>{% endfor %}' +
+          '</select>' +
+        '</div>' +
+        '<div class="field"><label></label>' +
+          '<label class="inline"><input type="checkbox" name="active_' + n + '" checked> On</label>' +
+        '</div>';
+      grid.appendChild(div);
+      window.__next_index = n + 1;
+    });
+  })();
+</script>
+{% endblock %}
