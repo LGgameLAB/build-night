@@ -1,36 +1,30 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="alerts ok">
-  This first version is always under construction. Your family can
-  create a companion, choose a personality, set reminders, and read her
-  check-in report — everything is saved in your browser here.
-</div>
+<h1>Companion Care</h1>
+<p class="lede">Warm, digital connections for the people you love. Your family can create
+  a companion, choose who it is and how it talks, set reminders, and read its report.
+  Everything is saved on this computer.</p>
 
-<h2>Your companions</h2>
-{% if companions %}
-  <p>Companions already made. Pick one to see her report, or start a new one.</p>
-  <table>
-    <tr><th>Name</th><th>Personality</th><th>Trait cards</th><th></th></tr>
+<div class="card">
+  <h2>Your companions</h2>
+  {% if companions %}
     {% for c in companions %}
-    <tr>
-      <td><strong>{{ c.name }}</strong></td>
-      <td>{{ c.personality.replace('_',' ')|title }}</td>
-      <td>
-        {{ c.traits|length }} trait{{ c.traits|length != 1 }}"s"
-        <ul style="margin:0;padding-left:18px">
-          {% for t in c.traits %}
-            <li style="margin:2px 0">{{ t|title }}</li>
-          {% endfor %}
-        </ul>
-      </td>
-      <td><a href="{{ url_for('companion', cid=c.id) }}">Open →</a></td>
-    </tr>
+      <div class="row" style="justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--soft);">
+        <div>
+          <strong>{{ c.name }}</strong><br>
+          <span class="pill">{{ c.custom_archetype_name if c.archetype == 'custom' else label_for(archetypes, c.archetype) }}</span>
+          <span class="pill">{{ label_for(styles, c.primary_style) }} + {{ label_for(styles, c.secondary_style) }}</span>
+          <span class="muted" style="font-size:14px;">{{ c.reminders|length }} reminder{{ '' if c.reminders|length == 1 else 's' }}</span>
+        </div>
+        <div class="row">
+          <a class="btn btn-secondary btn-small" href="{{ url_for('companion', cid=c.id) }}">Edit</a>
+          <a class="btn btn-mint btn-small" href="{{ url_for('report', cid=c.id) }}">View companion report</a>
+        </div>
+      </div>
     {% endfor %}
-  </table>
-{% else %}
-  <p>No companions yet. Create the first one below.</p>
-{% endif %}
-
-<h3>New companion</h3>
-<p>{{ url_for('create_companion') }}</p>
+  {% else %}
+    <p class="muted">No companions yet. Create the first one.</p>
+  {% endif %}
+  <p style="margin-top:16px;"><a class="btn btn-primary" href="{{ url_for('create_companion') }}">Create a companion</a></p>
+</div>
 {% endblock %}

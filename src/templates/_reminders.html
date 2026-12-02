@@ -1,0 +1,29 @@
+{# Expects: reminders (list of dicts) #}
+<div id="reminders">
+  {% for r in reminders %}
+    <div class="reminder">
+      <input type="hidden" name="rem_{{ loop.index0 }}" value="1">
+      <input type="time" name="time_{{ loop.index0 }}" value="{{ r.time }}" aria-label="Time">
+      <input type="text" name="msg_{{ loop.index0 }}" value="{{ r.message }}" placeholder="Message" aria-label="Message">
+      <select name="freq_{{ loop.index0 }}" aria-label="How often">
+        {% for f in frequencies %}<option value="{{ f }}" {{ 'selected' if r.frequency == f }}>{{ f }}</option>{% endfor %}
+      </select>
+      <label class="inline"><input type="checkbox" name="active_{{ loop.index0 }}" {{ 'checked' if r.active }}> Active</label>
+      <button type="button" class="btn btn-secondary btn-small" data-remove-reminder>Remove</button>
+    </div>
+  {% endfor %}
+</div>
+<button type="button" class="btn btn-secondary btn-small" id="add-reminder">+ Add reminder</button>
+
+<template id="reminder-template">
+  <div class="reminder">
+    <input type="hidden" name="rem___N__" value="1">
+    <input type="time" name="time___N__" aria-label="Time">
+    <input type="text" name="msg___N__" placeholder="e.g. Time for your afternoon walk" aria-label="Message">
+    <select name="freq___N__" aria-label="How often">
+      {% for f in frequencies %}<option value="{{ f }}">{{ f }}</option>{% endfor %}
+    </select>
+    <label class="inline"><input type="checkbox" name="active___N__" checked> Active</label>
+    <button type="button" class="btn btn-secondary btn-small" data-remove-reminder>Remove</button>
+  </div>
+</template>

@@ -1,0 +1,45 @@
+<script>
+(function () {
+  // --- Reminders: add / remove rows ---------------------------------------
+  const list = document.getElementById("reminders");
+  const tpl = document.getElementById("reminder-template");
+  const addBtn = document.getElementById("add-reminder");
+  let next = list ? list.querySelectorAll(".reminder").length : 0;
+  if (addBtn) {
+    addBtn.addEventListener("click", function () {
+      const html = tpl.innerHTML.replaceAll("__N__", String(next++));
+      list.insertAdjacentHTML("beforeend", html);
+    });
+  }
+  document.addEventListener("click", function (e) {
+    if (e.target.matches("[data-remove-reminder]")) e.target.closest(".reminder").remove();
+  });
+
+  // --- Custom archetype fields -------------------------------------------
+  document.querySelectorAll("[data-archetype-radio]").forEach(function (r) {
+    r.addEventListener("change", function () {
+      const box = document.getElementById(r.dataset.archetypeRadio + "-custom");
+      if (box) box.hidden = r.value !== "custom";
+    });
+  });
+
+  // --- Emotional style composition rules ---------------------------------
+  const bad = {{ incompatible | tojson }};
+  function clashes(a, b) {
+    if (!a || !b) return false;
+    if (a === b) return true;
+    return bad.some(function (p) { return (p[0] === a && p[1] === b) || (p[0] === b && p[1] === a); });
+  }
+  function sync() {
+    const p = document.querySelector('input[name="primary_style"]:checked');
+    // Grey out secondary styles that clash with the chosen primary.
+    document.querySelectorAll('input[name="secondary_style"]').forEach(function (i) {
+      i.disabled = p ? clashes(p.value, i.value) : false;
+      if (i.disabled && i.checked) i.checked = false;
+    });
+  }
+  document.querySelectorAll('input[name="primary_style"], input[name="secondary_style"]')
+    .forEach(function (i) { i.addEventListener("change", sync); });
+  sync();
+})();
+</script>

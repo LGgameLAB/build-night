@@ -1,0 +1,19 @@
+{# Expects: sel (selected archetype value), cname, cdesc, prefix (id prefix) #}
+<div class="grid">
+  {% for a in archetypes %}
+    <label class="choice">
+      <input type="radio" name="archetype" value="{{ a.value }}" {{ 'checked' if sel == a.value }}
+             data-archetype-radio="{{ prefix }}">
+      <span class="box"><strong>{{ a.label }}</strong><span>{{ a.desc }}</span></span>
+    </label>
+  {% endfor %}
+</div>
+<div id="{{ prefix }}-custom" {% if sel != 'custom' %}hidden{% endif %}>
+  <label for="{{ prefix }}-cname">Custom archetype name</label>
+  <input type="text" id="{{ prefix }}-cname" name="custom_archetype_name" value="{{ cname }}"
+         placeholder="e.g. Gardening buddy">
+  <label for="{{ prefix }}-cdesc">How should it relate to them?</label>
+  <textarea id="{{ prefix }}-cdesc" name="custom_archetype_desc"
+            placeholder="e.g. Talks about plants and the weather, remembers what's blooming.">{{ cdesc }}</textarea>
+</div>
+<p class="hint">The companion is always clearly an AI. The archetype shapes its tone and perspective, not who it claims to be.</p>

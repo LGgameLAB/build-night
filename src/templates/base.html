@@ -1,23 +1,86 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
+  <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ title }}</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    :root {
+      --bg: {{ colors.bg }}; --card: {{ colors.card }}; --ink: {{ colors.ink }};
+      --muted: {{ colors.muted }}; --accent: {{ colors.accent }};
+      --accent2: {{ colors.accent2 }}; --soft: {{ colors.soft }};
+      --green: {{ colors.green }}; --red: {{ colors.red }};
+      --mint: {{ colors.mint }}; --mint-ink: {{ colors.mint_ink }};
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink);
+           font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .wrap { max-width: 860px; margin: 0 auto; padding: 32px 20px 64px; }
+    header.site { display: flex; justify-content: space-between; align-items: baseline;
+                  margin-bottom: 24px; }
+    header.site a.brand { font-size: 22px; font-weight: 700; color: var(--ink); text-decoration: none; }
+    h1 { font-size: 28px; margin: 0 0 6px; }
+    h2 { font-size: 20px; margin: 0 0 4px; }
+    p.lede, .muted { color: var(--muted); }
+    .card { background: var(--card); border: 1px solid var(--soft); border-radius: 14px;
+            padding: 22px; margin: 18px 0; box-shadow: 0 1px 2px rgba(93,64,55,.05); }
+    label { font-weight: 600; display: block; margin: 12px 0 4px; }
+    input[type=text], input[type=time], textarea, select {
+      width: 100%; padding: 10px 12px; border: 1px solid #e0d3bd; border-radius: 10px;
+      font: inherit; color: var(--ink); background: #fffdf8; }
+    textarea { min-height: 80px; resize: vertical; }
+    .btn { display: inline-block; padding: 10px 18px; border-radius: 10px; border: 0;
+           font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; }
+    .btn-primary { background: var(--accent); color: #3e2723; }
+    .btn-primary:hover { background: #f0a020; }
+    .btn-secondary { background: var(--soft); color: var(--ink); }
+    .btn-mint { background: var(--mint); color: var(--mint-ink); }
+    .btn-mint:hover { background: #93ddc0; }
+    .btn-danger { background: transparent; color: var(--red); border: 1px solid var(--red); }
+    .btn-small { padding: 6px 12px; font-size: 14px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+    .choice { position: relative; display: block; margin: 0; font-weight: 400; cursor: pointer; }
+    .choice input { position: absolute; opacity: 0; }
+    .choice .box { display: block; height: 100%; border: 2px solid var(--soft); border-radius: 12px;
+                   padding: 12px 14px; background: #fffdf8; transition: border-color .15s, background .15s; }
+    .choice .box strong { display: block; }
+    .choice .box span { color: var(--muted); font-size: 14px; }
+    .choice input:checked + .box { border-color: var(--accent); background: #fff6dc; }
+    .choice input:focus-visible + .box { outline: 3px solid var(--accent2); outline-offset: 2px; }
+    .choice input:disabled + .box { opacity: .4; cursor: not-allowed; }
+    .errors { background: #fdecea; color: var(--red); border-radius: 10px; padding: 12px 16px; }
+    .errors ul { margin: 0; padding-left: 18px; }
+    .flash { background: #e8f5e9; color: #2e7d32; border-radius: 10px; padding: 10px 14px; margin-bottom: 10px; }
+    .reminder { display: grid; grid-template-columns: 110px 1fr 130px auto auto; gap: 8px;
+                align-items: center; margin-bottom: 8px; }
+    .reminder label.inline { display: inline-flex; gap: 6px; margin: 0; font-weight: 400; }
+    @media (max-width: 640px) { .reminder { grid-template-columns: 1fr 1fr; } }
+    .pill { display: inline-block; background: var(--soft); border-radius: 999px; padding: 2px 10px;
+            font-size: 13px; margin-right: 4px; }
+    .hint { font-size: 14px; color: var(--muted); margin-top: 4px; }
+    ul.files { list-style: none; padding: 0; margin: 8px 0; }
+    ul.files li { display: flex; justify-content: space-between; align-items: center;
+                  padding: 8px 0; border-bottom: 1px solid var(--soft); }
+    footer { margin-top: 40px; color: var(--muted); font-size: 14px; text-align: center; }
+    a { color: var(--accent2); }
+  </style>
 </head>
 <body>
   <div class="wrap">
-    <header>
-      <h1>Companion Care</h1>
-      <p>Warm, digital connections for the people you love.</p>
+    <header class="site">
+      <a class="brand" href="{{ url_for('index') }}">Companion Care</a>
+      <a class="btn btn-primary btn-small" href="{{ url_for('create_companion') }}">+ New companion</a>
     </header>
-
+    {% with messages = get_flashed_messages() %}
+      {% for m in messages %}<div class="flash">{{ m }}</div>{% endfor %}
+    {% endwith %}
+    {% if errors %}
+      <div class="errors"><ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>
+    {% endif %}
     {% block content %}{% endblock %}
-
-    <div class="footer">
-      First version — a gentle starting point. Your family helps shape it.
-    </div>
+    <footer>First version. Your family helps shape it.</footer>
   </div>
+  {% block scripts %}{% endblock %}
 </body>
 </html>

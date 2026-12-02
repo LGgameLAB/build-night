@@ -1,0 +1,37 @@
+{# Expects: v (dict with primary_style, secondary_style, speed, vocabulary) #}
+<label>Primary style</label>
+<div class="grid" data-style-group="primary">
+  {% for s in styles %}
+    <label class="choice">
+      <input type="radio" name="primary_style" value="{{ s.value }}" {{ 'checked' if v.primary_style == s.value }}>
+      <span class="box"><strong>{{ s.label }}</strong><span>{{ s.desc }}</span></span>
+    </label>
+  {% endfor %}
+</div>
+
+<label style="margin-top:18px;">Secondary style</label>
+<div class="grid" data-style-group="secondary">
+  {% for s in styles %}
+    <label class="choice">
+      <input type="radio" name="secondary_style" value="{{ s.value }}" {{ 'checked' if v.secondary_style == s.value }}>
+      <span class="box"><strong>{{ s.label }}</strong><span>{{ s.desc }}</span></span>
+    </label>
+  {% endfor %}
+</div>
+<p class="hint">Some pairs don't work together (for example Quiet and Talkative). They're greyed out.</p>
+
+<div class="row" style="gap:20px;">
+  <div style="flex:1; min-width:180px;">
+    <label for="speed">Conversation speed</label>
+    <select id="speed" name="speed">
+      {% for o in speeds %}<option value="{{ o.value }}" {{ 'selected' if v.speed == o.value }}>{{ o.label }}</option>{% endfor %}
+    </select>
+  </div>
+  <div style="flex:1; min-width:180px;">
+    <label for="vocabulary">Vocabulary</label>
+    <select id="vocabulary" name="vocabulary">
+      {% for o in vocabs %}<option value="{{ o.value }}" {{ 'selected' if v.vocabulary == o.value }}>{{ o.label }}</option>{% endfor %}
+    </select>
+  </div>
+</div>
+<p class="hint">Text only for now. Voice and audio come later.</p>

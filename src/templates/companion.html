@@ -1,107 +1,89 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="alerts {{ 'ok' if c else 'err' }}">
-  {% if c %}
-    <strong>{{ c.name }}</strong> — {{ c.personality.replace('_',' ')|title }}.
-    {% if c.notes %}<em style="color:var(--muted)">{{ c.notes }}</em>{% endif %}
-    <a href="{{ url_for('companion', cid=c.id) }}" style="margin-left:8px">Edit her details</a>
-  {% else %}
-    Companion not found.
-  {% endif %}
+{% set arche_label = c.custom_archetype_name if c.archetype == 'custom' else label_for(archetypes, c.archetype) %}
+<div class="row" style="justify-content: space-between;">
+  <div>
+    <h1>{{ c.name }}</h1>
+    <span class="pill">{{ arche_label }}</span>
+    <span class="pill">{{ label_for(styles, c.primary_style) }} + {{ label_for(styles, c.secondary_style) }}</span>
+  </div>
+  <a class="btn btn-mint" href="{{ url_for('report', cid=c.id) }}">View companion report</a>
 </div>
 
-{% if c %}
-<div class="row" style="justify-content:space-between;align-items:center">
-  <a href="{{ url_for('report', cid=c.id) }}" class="btn">View companion report</a>
-  <form method="post" action="{{ url_for('companion_delete', cid=c.id) }}"
-        onsubmit="return confirm('Delete this companion and her reminders forever?');">
-    <button type="submit" class="btn danger">Delete companion</button>
+<form method="post" action="{{ url_for('companion_edit', cid=c.id) }}">
+  <div class="card">
+    <h2>Name</h2>
+    <label for="name">Companion name</label>
+    <input type="text" id="name" name="name" value="{{ c.name }}" required>
+  </div>
+
+  <div class="card">
+    <h2>Emotional style</h2>
+    {% with v=c %}{% include "_voice_fields.html" %}{% endwith %}
+  </div>
+
+  <div class="card">
+    <h2>Reminders</h2>
+    {% with reminders=c.reminders %}{% include "_reminders.html" %}{% endwith %}
+  </div>
+
+  <div class="card">
+    <h2>Notes from the family</h2>
+    <textarea name="notes" aria-label="Notes from the family">{{ c.notes }}</textarea>
+  </div>
+
+  <button type="submit" class="btn btn-primary">Save changes</button>
+</form>
+
+<div class="card" id="medical">
+  <h2>Medical notes</h2>
+  {% if c.medical_files %}
+    <ul class="files">
+      {% for f in c.medical_files %}
+        <li>
+          <span><a href="{{ url_for('download_file', cid=c.id, fid=f.id) }}">{{ f.original_name }}</a>
+            <span class="muted" style="font-size:13px;">· added {{ f.uploaded_at }}</span></span>
+          <form method="post" action="{{ url_for('delete_file', cid=c.id, fid=f.id) }}"
+                onsubmit="return confirm('Remove this file?');">
+            <button class="btn btn-danger btn-small">Remove</button>
+          </form>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="muted">No medical files yet.</p>
+  {% endif %}
+  <form method="post" action="{{ url_for('upload_files', cid=c.id) }}" enctype="multipart/form-data">
+    <label for="medical_files">Add files</label>
+    <input type="file" id="medical_files" name="medical_files" multiple required
+           accept="{% for e in allowed_ext %}.{{ e }}{{ ',' if not loop.last }}{% endfor %}">
+    <p class="hint">Allowed: {{ allowed_ext|join(', ') }}. Up to 16 MB total.</p>
+    <button class="btn btn-secondary btn-small">Upload</button>
   </form>
 </div>
 
 <div class="card">
-  <h2>Edit companion traits</h2>
-  <form method="post" action="{{ url_for('companion_edit', cid=c.id) }}">
-    <input type="hidden" name="personality" value="{{ c.personality }}">
-    <label>Name (can rename later)
-      <input type="text" name="name" value="{{ c.name }}">
-    </label>
-
-    <label>Traits to give her
-      <div class="chips">
-        {% for t in traits %}
-          <span class="chip {% if t.active %}active{% endif %}"
-                data-trait="{{ t.label }}"
-                style="cursor:pointer">{{ t.label|title }}</span>
-        {% endfor %}
-      </div>
-      <input type="hidden" name="traits" id="traits-input" value="{{ c.traits }}">
-    </label>
-
-    <label>Personality (preset)
-      <select name="personality">
-        {% for p in personalities %}
-          <option value="{{ p.value }}" {% if p.value == c.personality %}selected{% endif %}>
-            {{ p.label }} — {{ p.desc }}
-          </option>
-        {% endfor %}
-      </select>
-    </label>
-
-    <label>A note from the family (optional)
-      <textarea name="notes" rows="3">{{ c.notes }}</textarea>
-    </label>
-
-    <h3>Reminders — edit what she should say</h3>
-    <div class="card" style="margin-top:12px">
-      {% if c.reminders %}
-        <table style="margin-top:0">
-          <tr><th>Time</th><th>Message</th><th>Frequency</th><th></th></tr>
-          {% for r in c.reminders %}
-          <tr>
-            <td><input type="time" name="time_{{ r.id }}" value="{{ r.time }}"></td>
-            <td><input type="text" name="msg_{{ r.id }}" value="{{ r.message }}"></td>
-            <td>
-              <select name="freq_{{ r.id }}">
-                {% for f in frequencies %}{% if f == r.frequency %}<option selected>{{ f }}</option>{% else %}<option>{{ f }}</option>{% endif %}{% endfor %}
-              </select>
-            </td>
-            <td>
-              <label class="inline"><input type="checkbox" name="active_{{ r.id }}"
-                    {% if r.active %}checked{% endif %}> On</label>
-            </td>
-          </tr>
-          {% endfor %}
-        </table>
-      {% else %}
-        <p style="color:var(--muted)">No reminders yet. They will appear here once set.</p>
-      {% endif %}
-    </div>
-
-    <button type="submit" class="btn">Save changes</button>
-  </form>
+  <h2>Archetype</h2>
+  <p>Currently: <strong>{{ arche_label }}</strong>{% if c.archetype == 'custom' and c.custom_archetype_desc %}. {{ c.custom_archetype_desc }}{% endif %}</p>
+  <details>
+    <summary>Reset archetype…</summary>
+    <form method="post" action="{{ url_for('reset_archetype', cid=c.id) }}">
+      <p class="muted">Changing the archetype resets the relationship frame. Only do this between conversations.</p>
+      {% with sel=c.archetype, cname=c.custom_archetype_name, cdesc=c.custom_archetype_desc, prefix='reset' %}
+        {% include "_archetype_fields.html" %}
+      {% endwith %}
+      <label class="choice" style="margin-top:10px; display:flex; gap:8px;">
+        <input type="checkbox" name="confirm_reset" style="position:static; opacity:1;">
+        I understand this resets {{ c.name }}'s archetype.
+      </label>
+      <button class="btn btn-secondary btn-small" style="margin-top:10px;">Reset archetype</button>
+    </form>
+  </details>
 </div>
-{% endif %}
 
-<script>
-  (function () {
-    var chips = document.querySelectorAll('[data-trait]');
-    var input = document.getElementById('traits-input');
-    var checked = {};
-    var traitsList = {{ c.traits|tojson }};
-    traitsList.forEach(function (t) { checked[t] = true; });
-    chips.forEach(function (chip) {
-      if (checked[chip.dataset.trait]) chip.classList.add('active');
-    });
-    function sync() { input.value = Object.keys(checked).join(','); }
-    chips.forEach(function (chip) {
-      chip.addEventListener('click', function () {
-        var t = chip.dataset.trait;
-        if (checked[t]) { delete checked[t]; chip.classList.remove('active'); }
-        else { checked[t] = true; chip.classList.add('active'); }
-        sync();
-      });
-    });
-  })();
-</script>
+<form method="post" action="{{ url_for('companion_delete', cid=c.id) }}"
+      onsubmit="return confirm('Delete {{ c.name }} and all their files? This cannot be undone.');">
+  <button class="btn btn-danger">Delete companion</button>
+</form>
 {% endblock %}
+{% block scripts %}{% include "_form_script.html" %}{% endblock %}
